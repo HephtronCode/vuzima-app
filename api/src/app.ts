@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import hpp from 'hpp';
 import morgan from 'morgan';
 import path = require('node:path');
+import inventoryRoutes from './routes/inventory.routes';
 
 
 const app: Application = express();
@@ -23,6 +24,7 @@ app.use(hpp()); // protects against HTTP Parameter Pollution attacks
 
 // Routes
 app.use('/api/auth', authroutes);
+app.use('/api', inventoryRoutes); // Maps to /api/drugs and /api/suppliers
 
 app.get('/', (req: Request, res: Response) => {
     res.status(200).json({

@@ -26,12 +26,97 @@ enum Role {
 // Table: users
 // Logic: Stores authentication and permission data.
 model User {
-  id            Int      @id @default(autoincrement()) // SERIAL PRIMARY KEY
-  email         String   @unique                       // UNIQUE NOT NULL
-  password_hash String                                 // VARCHAR(255)
-  role          Role     @default(staff)               // ENUM DEFAULT 'staff'
-  created_at    DateTime @default(now())               // TIMESTAMPTZ
+  id            Int             @id @default(autoincrement()) // SERIAL PRIMARY KEY
+  email         String          @unique // UNIQUE NOT NULL
+  password_hash String // VARCHAR(255)
+  role          Role            @default(staff) // ENUM DEFAULT 'staff'
+  created_at    DateTime        @default(now()) // TIMESTAMPTZ
+  StockMovement StockMovement[]
 
   // Mapped to lowercase table name in Postgres for consistency
   @@map("users")
+}
+
+// ==========================================
+// 🏭 VUZIMA INVENTORY MODULE
+// ==========================================
+
+// 1. New Enums
+enum MovementType {
+  sale
+  return
+  adjustment
+}
+
+// ------------------------------------------
+// Table: suppliers (Needed for the Foreign Key in Drugs)
+// ------------------------------------------
+model Supplier {
+  id           Int     @id @default(autoincrement())
+  name         String
+  contact_info String? // Optional for MVP
+
+  // Relationship: One supplier provides many drugs
+  drugs Drug[]
+
+  @@map("suppliers")
+}
+
+// ------------------------------------------
+// Table: drugs (The Master Catalog)
+// ------------------------------------------
+model Drug {
+  id           Int    @id @default(autoincrement())
+  brand_name   String
+  generic_name String
+
+  // 💰 Riddick's Law: Never use Floats for money. Always use Decimal to prevent 
+  // rounding errors (e.g. 0.1 + 0.2 = 0.30000000000000004 in Javascript).
+  cost_price    Decimal @db.Decimal(10, 2)
+  selling_price Decimal @db.Decimal(10, 2)
+
+  // Relationships
+  supplier_id Int
+  supplier    Supplier @relation(fields: [supplier_id], references: [id])
+
+  inventory InventoryItem[]
+
+  @@map("drugs")
+}
+
+// ------------------------------------------
+// Table: inventory_items (The physical batches on the shelf)
+// ------------------------------------------
+model InventoryItem {
+  id               Int      @id @default(autoincrement())
+  batch_number     String // Usually a mix of letters and numbers
+  expiry_date      DateTime @db.Date
+  quantity_on_hand Int      @default(0)
+
+  // Relationships
+  drug_id Int
+  drug    Drug @relation(fields: [drug_id], references: [id])
+
+  movements StockMovement[]
+
+  @@map("inventory_items")
+}
+
+// ------------------------------------------
+// Table: stock_movements (The Immutable Ledger / Audit Trail)
+// ------------------------------------------
+model StockMovement {
+  id               Int          @id @default(autoincrement())
+  movement_type    MovementType
+  quantity_changed Int // e.g. -5 (sold), +10 (restock)
+  timestamp        DateTime     @default(now())
+
+  // Relationships: Who did it, and to what batch?
+  inventory_item_id Int
+  inventory_item    InventoryItem @relation(fields: [inventory_item_id], references: [id])
+
+  user_id Int
+  user    User @relation(fields: [user_id], references: [id])
+
+  @@map("stock_movements")
 }

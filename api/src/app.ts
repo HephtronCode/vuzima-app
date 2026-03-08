@@ -1,3 +1,4 @@
+import authroutes from './routes/auth.routes';
 import express, { Request, Response } from 'express';
 import type { Application } from 'express';
 import cors from 'cors';
@@ -21,6 +22,8 @@ app.use(express.json({ limit: '10kb' })); // limits the size of the request body
 app.use(hpp()); // protects against HTTP Parameter Pollution attacks
 
 // Routes
+app.use('/api/auth', authroutes);
+
 app.get('/', (req: Request, res: Response) => {
     res.status(200).json({
         system: 'Vuzima Pharmacy OS',

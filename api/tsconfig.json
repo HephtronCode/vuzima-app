@@ -1,23 +1,15 @@
 {
   "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",       /* <--- Key Change */
+    "moduleResolution": "node", /* <--- Key Change: This stops the extension error */
     "rootDir": "./src",
     "outDir": "./dist",
-
-    "module": "NodeNext",
-    "target": "ES2022",
-    "lib": ["ES2022"],
-    "moduleResolution": "NodeNext",
-    "types": ["node"],
-
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-
     "strict": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "skipLibCheck": true
-  }
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
 }

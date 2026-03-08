@@ -31,12 +31,12 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 // 404 Handler for undefined routes
-app.use('*', (req: Request, res: Response) => {
+app.all(/.*/, (req: Request, res: Response) => {
     res.status(404).json({
         error: 'Resource not found',
-        path: req.originalUrl,
-        timestamp: new Date().toISOString()
-    })
-})
+        path: req.originalUrl
+    });
+});
+
 
 export default app;

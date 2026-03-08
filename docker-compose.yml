@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # -----------------------------
+  # 🗄️ Database Service (Postgres)
+  # Section 2.1 of Tech Docs
+  # -----------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: vuzima_db
+    restart: always
+    ports:
+      # Expose default port for local inspection tools (like TablePlus/DBeaver)
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: vuzima_admin
+      POSTGRES_PASSWORD: dev_password_123 # Secure this in .env later
+      POSTGRES_DB: vuzima_db
+    volumes:
+      # Persistent storage so data survives container restart
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vuzima_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vuzima_admin -d vuzima_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -----------------------------
+  # ⚡ Cache Service (Redis)
+  # Section 2.1 of Tech Docs
+  # -----------------------------
+  cache:
+    image: redis:7-alpine
+    container_name: vuzima_cache
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - vuzima_network
+
+# -----------------------------
+# Storage Volumes
+# -----------------------------
+volumes:
+  postgres_data:
+  redis_data:
+
+# -----------------------------
+# Networking
+# -----------------------------
+networks:
+  vuzima_network:
+    driver: bridge
